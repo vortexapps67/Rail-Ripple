@@ -1,0 +1,13 @@
+flask>=3.1
+flask-cors>=6.0
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.4
+xgboost>=3.0
+lightgbm>=4.0
+requests>=2.31
+
+# External dependency (not a Python package):
+# Ollama must be running locally with a model pulled, e.g.:
+#   ollama pull tinyllama
+#   ollama serve

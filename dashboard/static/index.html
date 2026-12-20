@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Delay Prediction AI - Advanced Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2358a6ff' d='M5 15h14M5 9h14M12 3v18'/><circle cx='12' cy='15' r='1' fill='%2358a6ff'/><circle cx='12' cy='9' r='1' fill='%2358a6ff'/></svg>">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 15h14M5 9h14M12 3v18"/>
+                        <circle cx="12" cy="15" r="1"/>
+                        <circle cx="12" cy="9" r="1"/>
+                    </svg>
+                    <span>RailDelay AI</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="predict">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    <span>Predict</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="compare">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="18" cy="6" r="3"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <path d="M13 6h3a2 2 0 0 1 2 2v7"/>
+                        <path d="M21 18H5a2 2 0 0 1-2-2V8"/>
+                    </svg>
+                    <span>Compare Models</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="chat">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>Ask AI</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="project">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    <span>Project Info</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="live-trains">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 15h14M5 9h14M12 3v18"/>
+                        <circle cx="12" cy="15" r="1"/>
+                        <circle cx="12" cy="9" r="1"/>
+                        <path d="M18 12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12z"/>
+                    </svg>
+                    <span>Live Trains</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="model-status" id="model-status">
+                    <span class="status-dot" id="qwen-status-dot"></span>
+                    <span id="qwen-status-text">AI: Connecting...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="top-bar-center">
+                    <h1 class="page-title" id="page-title">Predict Delay</h1>
+                </div>
+                <div class="top-bar-right">
+                    <div class="header-stats">
+                        <div class="stat">
+                            <span class="stat-value" id="model-auc">--</span>
+                            <span class="stat-label">Ensemble AUC</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="model-accuracy">--</span>
+                            <span class="stat-label">Accuracy</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab Panels -->
+            <div class="tab-panels">
+                <!-- PREDICT TAB -->
+                <section class="tab-panel active" id="tab-predict" role="tabpanel">
+                    <div class="predict-layout">
+                        <!-- Left: Form -->
+                        <div class="form-panel">
+                            <form id="journey-form" class="journey-form">
+                                <!-- Quick Presets -->
+                                <div class="form-section presets-section">
+                                    <div class="section-header">
+                                        <h3>Quick Scenarios</h3>
+                                    </div>
+                                    <div class="preset-buttons">
+                                        <button type="button" class="preset-btn" data-preset="high-risk">
+                                            <span class="preset-icon">⚠️</span>
+                                            <span>High Risk (Monsoon)</span>
+                                        </button>
+                                        <button type="button" class="preset-btn" data-preset="low-risk">
+                                            <span class="preset-icon">✅</span>
+                                            <span>Low Risk (Vande Bharat)</span>
+                                        </button>
+                                        <button type="button" class="preset-btn" data-preset="fog-risk">
+                                            <span class="preset-icon">🌫️</span>
+                                            <span>Winter Fog</span>
+                                        </button>
+                                        <button type="button" class="preset-btn" data-preset="festival">
+                                            <span class="preset-icon">🎉</span>
+                                            <span>Festival Season</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Train Info -->
+                                <fieldset class="form-section">
+                                    <legend><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 15h14M5 9h14M12 3v18"/><circle cx="12" cy="15" r="1"/><circle cx="12" cy="9" r="1"/></svg> Train Information</legend>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="train_number">Train Number</label>
+                                            <div class="input-with-btn">
+                                                <input type="number" id="train_number" name="train_number" required min="1" max="99999" placeholder="e.g., 12536">
+                                                <button type="button" class="btn btn-ghost btn-sm" id="train-selector-btn" aria-label="Select train">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="11" cy="11" r="8"/>
+                                                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                                    </svg>
+                                                    <span>Find Train</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="train_type">Train Type</label>
+                                            <select id="train_type" name="train_type" required>
+                                                <option value="">Select train type...</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Schedule -->
+                                <fieldset class="form-section">
+                                    <legend><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Schedule & Timing</legend>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="departure_date">Departure Date</label>
+                                            <input type="date" id="departure_date" name="departure_date" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="departure_hour">Departure Hour (0-23)</label>
+                                            <input type="number" id="departure_hour" name="departure_hour" required min="0" max="23" placeholder="e.g., 7">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="day_of_week">Day of Week</label>
+                                            <select id="day_of_week" name="day_of_week" required>
+                                                <option value="0">Monday</option>
+                                                <option value="1">Tuesday</option>
+                                                <option value="2">Wednesday</option>
+                                                <option value="3">Thursday</option>
+                                                <option value="4">Friday</option>
+                                                <option value="5">Saturday</option>
+                                                <option value="6">Sunday</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="season">Season</label>
+                                            <select id="season" name="season" required>
+                                                <option value="">Select season...</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Route -->
+                                <fieldset class="form-section">
+                                    <legend><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg> Route & Infrastructure</legend>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="zone">Railway Zone</label>
+                                            <select id="zone" name="zone" required>
+                                                <option value="">Select zone...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="source_station_category">Source Station Category</label>
+                                            <select id="source_station_category" name="source_station_category" required>
+                                                <option value="">Select...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="destination_station_category">Destination Station Category</label>
+                                            <select id="destination_station_category" name="destination_station_category" required>
+                                                <option value="">Select...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="distance_km">Distance (km)</label>
+                                            <input type="number" id="distance_km" name="distance_km" required min="1" max="5000" step="0.1" placeholder="e.g., 620">
+                                        </div>
+                                    </div>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="num_scheduled_stops">Scheduled Stops</label>
+                                            <input type="number" id="num_scheduled_stops" name="num_scheduled_stops" required min="0" max="100" placeholder="e.g., 12">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="scheduled_travel_hours">Scheduled Travel (hours)</label>
+                                            <input type="number" id="scheduled_travel_hours" name="scheduled_travel_hours" required min="0.1" max="100" step="0.01" placeholder="e.g., 10.33">
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="track_doubled" name="track_doubled" value="1">
+                                                <span class="checkmark"></span>
+                                                Track Doubled
+                                            </label>
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_hdn_route" name="is_hdn_route" value="1">
+                                                <span class="checkmark"></span>
+                                                HDN Route
+                                            </label>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Traction -->
+                                <fieldset class="form-section">
+                                    <legend><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M17 1v4M17 19v4M5 17h4M1 17h4M9 5 4.5 9.5M19.5 14.5 15 19M9 19l-4.5-4.5M14.5 4.5 19 9"/></svg> Traction & Technical</legend>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="traction_type">Traction Type</label>
+                                            <select id="traction_type" name="traction_type" required>
+                                                <option value="">Select traction...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_electrified" name="is_electrified" value="1" checked>
+                                                <span class="checkmark"></span>
+                                                Electrified
+                                            </label>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="psr_count">PSR Count</label>
+                                            <input type="number" id="psr_count" name="psr_count" required min="0" max="50" placeholder="e.g., 3">
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_circular_route" name="is_circular_route" value="1">
+                                                <span class="checkmark"></span>
+                                                Circular Route
+                                            </label>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Weather -->
+                                <fieldset class="form-section">
+                                    <legend><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9Z"/></svg> Weather & Seasonal</legend>
+                                    <div class="form-grid">
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_monsoon_season" name="is_monsoon_season" value="1">
+                                                <span class="checkmark"></span>
+                                                Monsoon Season
+                                            </label>
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_fog_risk" name="is_fog_risk" value="1">
+                                                <span class="checkmark"></span>
+                                                Fog Risk
+                                            </label>
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_festival_season" name="is_festival_season" value="1">
+                                                <span class="checkmark"></span>
+                                                Festival Season
+                                            </label>
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_peak_hour" name="is_peak_hour" value="1" checked>
+                                                <span class="checkmark"></span>
+                                                Peak Hour
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="fog_risk_score">Fog Risk Score (0-1)</label>
+                                            <input type="number" id="fog_risk_score" name="fog_risk_score" min="0" max="1" step="0.01" placeholder="0.0">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="season_severity_score">Season Severity (0-1)</label>
+                                            <input type="number" id="season_severity_score" name="season_severity_score" min="0" max="1" step="0.01" placeholder="0.5">
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Zone Indices -->
+                                <fieldset class="form-section">
+                                    <legend><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg> Zone Indices</legend>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="zone_fog_index">Zone Fog Index (0-1)</label>
+                                            <input type="number" id="zone_fog_index" name="zone_fog_index" min="0" max="1" step="0.01" placeholder="0.58">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="zone_congestion_index">Zone Congestion (0-1)</label>
+                                            <input type="number" id="zone_congestion_index" name="zone_congestion_index" min="0" max="1" step="0.01" placeholder="0.75">
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Rolling Stock -->
+                                <fieldset class="form-section">
+                                    <legend><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="20" height="10" rx="2"/><path d="M6 14V9a2 2 0 012-2h8a2 2 0 012 2v5"/><circle cx="6" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg> Rolling Stock & Maintenance</legend>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="loco_age_years">Loco Age (years)</label>
+                                            <input type="number" id="loco_age_years" name="loco_age_years" min="0" max="60" step="0.1" placeholder="16.7">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="coach_age_years">Coach Age (years)</label>
+                                            <input type="number" id="coach_age_years" name="coach_age_years" min="0" max="60" step="0.1" placeholder="7.8">
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="has_lhb_coaches" name="has_lhb_coaches" value="1">
+                                                <span class="checkmark"></span>
+                                                LHB Coaches
+                                            </label>
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_rake_shared" name="is_rake_shared" value="1">
+                                                <span class="checkmark"></span>
+                                                Rake Shared
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="maintenance_score">Maintenance Score (1-10)</label>
+                                            <input type="number" id="maintenance_score" name="maintenance_score" min="1" max="10" step="0.1" placeholder="5.5">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="seat_utilisation_pct">Seat Utilisation (%)</label>
+                                            <input type="number" id="seat_utilisation_pct" name="seat_utilisation_pct" min="0" max="150" step="0.1" placeholder="88.8">
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_overloaded" name="is_overloaded" value="1">
+                                                <span class="checkmark"></span>
+                                                Overloaded
+                                            </label>
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="late_incoming_rake" name="late_incoming_rake" value="1">
+                                                <span class="checkmark"></span>
+                                                Late Incoming Rake
+                                            </label>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Operations -->
+                                <fieldset class="form-section">
+                                    <legend><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg> Operations</legend>
+                                    <div class="form-grid">
+                                        <div class="form-group checkbox-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="is_special_train" name="is_special_train" value="1">
+                                                <span class="checkmark"></span>
+                                                Special Train
+                                            </label>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="route_historical_ontime_pct">Route Historical On-Time %</label>
+                                            <input type="number" id="route_historical_ontime_pct" name="route_historical_ontime_pct" min="0" max="100" step="0.1" placeholder="67.8">
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Hidden derived fields -->
+                                <input type="hidden" id="year" name="year">
+                                <input type="hidden" id="month" name="month">
+                                <input type="hidden" id="is_weekend" name="is_weekend">
+                                <input type="hidden" id="is_night_departure" name="is_night_departure">
+                                <input type="hidden" id="zone_abbr" name="zone_abbr">
+
+                                <!-- Submit -->
+                                <div class="form-actions">
+                                    <button type="submit" id="predict-btn" class="btn btn-primary btn-lg">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polygon points="5 3 19 12 5 21 5 3"/>
+                                        </svg>
+                                        <span>Predict Delay</span>
+                                    </button>
+                                    <button type="button" id="explain-btn" class="btn btn-secondary btn-lg" disabled>
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <line x1="12" y1="16" x2="12" y2="12"/>
+                                            <line x1="12" y1="8" x2="12.01" y2="8"/>
+                                        </svg>
+                                        <span>Explain with AI</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Right: Results -->
+                        <div class="results-panel">
+                            <div class="results-header">
+                                <h2>Prediction Result</h2>
+                                <div class="result-status" id="result-status">
+                                    <span class="status-indicator"></span>
+                                    <span class="status-text">Enter journey details and click Predict</span>
+                                </div>
+                            </div>
+
+                            <!-- Main Prediction Card -->
+                            <div class="prediction-card" id="prediction-card" style="display: none;">
+                                <div class="prediction-main">
+                                    <div class="probability-gauge">
+                                        <svg class="gauge-svg" viewBox="0 0 200 200">
+                                            <circle class="gauge-bg" cx="100" cy="100" r="85"></circle>
+                                            <circle class="gauge-progress" id="gauge-progress" cx="100" cy="100" r="85" 
+                                                stroke-dasharray="534" stroke-dashoffset="534"></circle>
+                                        </svg>
+                                        <div class="gauge-content">
+                                            <div class="probability-value" id="probability-value">--%</div>
+                                            <div class="prediction-label" id="prediction-label">--</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="confidence-badge" id="confidence-badge">
+                                        <span class="confidence-label">Confidence</span>
+                                        <span class="confidence-value" id="confidence-value">--</span>
+                                    </div>
+                                </div>
+
+                                <!-- Model Breakdown -->
+                                <div class="model-breakdown">
+                                    <h3>Model Breakdown</h3>
+                                    <div class="model-bars">
+                                        <div class="model-bar">
+                                            <div class="model-bar-header">
+                                                <span class="model-name">XGBoost</span>
+                                                <span class="model-prob" id="xgb-prob">--%</span>
+                                            </div>
+                                            <div class="bar-container">
+                                                <div class="bar-fill" id="xgb-bar" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="model-bar">
+                                            <div class="model-bar-header">
+                                                <span class="model-name">LightGBM</span>
+                                                <span class="model-prob" id="lgb-prob">--%</span>
+                                            </div>
+                                            <div class="bar-container">
+                                                <div class="bar-fill" id="lgb-bar" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="model-bar ensemble">
+                                            <div class="model-bar-header">
+                                                <span class="model-name">Ensemble (Average)</span>
+                                                <span class="model-prob" id="ensemble-prob">--%</span>
+                                            </div>
+                                            <div class="bar-container">
+                                                <div class="bar-fill" id="ensemble-bar" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Key Factors -->
+                                <div class="key-factors" id="key-factors">
+                                    <div class="section-header-row">
+                                        <h3>Key Risk Factors</h3>
+                                        <button class="btn btn-ghost btn-sm" id="explain-factors-btn">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                                            </svg>
+                                            Explain with AI
+                                        </button>
+                                    </div>
+                                    <ul class="factor-list" id="factor-list"></ul>
+                                </div>
+
+                                <!-- Qwen Explanation -->
+                                <div class="qwen-explanation" id="qwen-explanation" style="display: none;">
+                                    <div class="explanation-header">
+                                        <h3>AI Explanation</h3>
+                                        <span class="model-badge">TinyLlama 1.1B (Ollama)</span>
+                                    </div>
+                                    <div class="explanation-content" id="explanation-content"></div>
+                                    <div class="explanation-actions">
+                                        <button class="btn btn-secondary btn-sm" id="copy-explanation">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                                            </svg>
+                                            Copy
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Empty State -->
+                            <div class="empty-state" id="empty-state">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <p>Fill in the journey details on the left and click <strong>Predict Delay</strong> to see the AI prediction.</p>
+                            </div>
+
+                            <!-- Loading -->
+                            <div class="loading-state" id="loading-state" style="display: none;">
+                                <div class="spinner"></div>
+                                <p>Analyzing journey with ensemble models...</p>
+                            </div>
+
+                            <!-- Error -->
+                            <div class="error-state" id="error-state" style="display: none;">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="15" y1="9" x2="9" y2="15"/>
+                                    <line x1="9" y1="9" x2="15" y2="15"/>
+                                </svg>
+                                <p id="error-message">An error occurred</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- COMPARE MODELS TAB -->
+                <section class="tab-panel" id="tab-compare" role="tabpanel">
+                    <div class="compare-layout">
+                        <div class="compare-header">
+                            <h2>Model Comparison</h2>
+                            <p class="compare-subtitle">Compare tabular ensemble vs LLM reasoning on the same journey</p>
+                        </div>
+
+                        <div class="compare-input">
+                            <h3>Test Journey</h3>
+                            <div class="compare-presets">
+                                <button class="preset-btn active" data-compare-preset="high-risk">High Risk (Monsoon)</button>
+                                <button class="preset-btn" data-compare-preset="low-risk">Low Risk (Vande Bharat)</button>
+                                <button class="preset-btn" data-compare-preset="fog-risk">Winter Fog</button>
+                                <button class="preset-btn" data-compare-preset="custom">Use Current Form</button>
+                            </div>
+                        </div>
+
+                        <div class="compare-results" id="compare-results" style="display: none;">
+                            <div class="compare-grid">
+                                <!-- Tabular Model Card -->
+                                <div class="compare-card tabular">
+                                    <div class="compare-card-header">
+                                        <div class="model-icon">🌲</div>
+                                        <div>
+                                            <h3>XGBoost + LightGBM Ensemble</h3>
+                                            <p class="model-desc">Gradient boosting on 41 engineered features</p>
+                                        </div>
+                                    </div>
+                                    <div class="compare-prediction" id="tabular-prediction">
+                                        <div class="big-prob" id="tabular-prob">--%</div>
+                                        <div class="big-label" id="tabular-label">--</div>
+                                    </div>
+                                    <div class="compare-details">
+                                        <div class="detail-row">
+                                            <span>XGBoost:</span>
+                                            <span id="cmp-xgb">--%</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span>LightGBM:</span>
+                                            <span id="cmp-lgb">--%</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span>Confidence:</span>
+                                            <span id="cmp-conf">--</span>
+                                        </div>
+                                    </div>
+                                    <div class="compare-explanation" id="tabular-explanation"></div>
+                                </div>
+
+                                <!-- Qwen Card -->
+                                <div class="compare-card llm">
+                                    <div class="compare-card-header">
+                                        <div class="model-icon">🤖</div>
+                                        <div>
+                                            <h3>TinyLlama 1.1B (Ollama)</h3>
+                                            <p class="model-desc">LLM reasoning with railway domain knowledge</p>
+                                        </div>
+                                    </div>
+                                    <div class="compare-prediction qwen-prediction">
+                                        <div class="qwen-status" id="qwen-pred-status">Click to analyze</div>
+                                    </div>
+                                    <div class="compare-details">
+                                        <div class="detail-row">
+                                            <span>Reasoning:</span>
+                                            <span id="qwen-reasoning-preview">--</span>
+                                        </div>
+                                    </div>
+                                    <div class="compare-explanation" id="qwen-explanation-full"></div>
+                                    <button class="btn btn-primary btn-full" id="run-qwen-compare">Analyze with AI</button>
+                                </div>
+                            </div>
+
+                            <!-- Agreement Meter -->
+                            <div class="agreement-section" id="agreement-section" style="display: none;">
+                                <h3>Model Agreement</h3>
+                                <div class="agreement-meter">
+                                    <div class="agreement-bar">
+                                        <div class="agreement-fill" id="agreement-fill"></div>
+                                    </div>
+                                    <div class="agreement-labels">
+                                        <span>Disagree</span>
+                                        <span id="agreement-text">--</span>
+                                        <span>Agree</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CHAT TAB -->
+                <section class="tab-panel" id="tab-chat" role="tabpanel">
+                    <div class="chat-layout">
+                        <div class="chat-sidebar">
+                            <div class="chat-header">
+                                <h3>Ask AI</h3>
+                                <div class="qwen-status-chat" id="qwen-status-chat">
+                                    <span class="status-dot" id="qwen-chat-dot"></span>
+                                    <span>Connecting...</span>
+                                </div>
+                            </div>
+                            
+                            <div class="quick-questions">
+                                <h4>Quick Questions</h4>
+                                <div class="quick-btns">
+                                    <button class="quick-q" data-q="What are the top 5 factors that cause train delays in India?">Top delay factors</button>
+                                    <button class="quick-q" data-q="How does monsoon season affect train punctuality?">Monsoon impact</button>
+                                    <button class="quick-q" data-q="What is the difference between LHB and ICF coaches for safety?">LHB vs ICF</button>
+                                    <button class="quick-q" data-q="Which railway zones have the best on-time performance?">Best zones</button>
+                                    <button class="quick-q" data-q="How does fog affect train operations in North India?">Fog operations</button>
+                                    <button class="quick-q" data-q="What are PSR (Permanent Speed Restrictions) and how do they cause delays?">PSR explained</button>
+                                </div>
+                            </div>
+
+                            <div class="context-info">
+                                <h4>Current Context</h4>
+                                <div id="chat-context">No journey selected. Go to Predict tab to set context.</div>
+                            </div>
+                        </div>
+
+                        <div class="chat-main">
+                            <div class="chat-messages" id="chat-messages">
+                                <div class="message bot">
+                                    <div class="message-avatar">🤖</div>
+                                    <div class="message-content">
+                                        <p>Hello! I'm your local Indian Railways AI assistant (TinyLlama via Ollama). Ask me anything about train delays, railway operations, or the prediction models.</p>
+                                        <div class="message-time">Just now</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="chat-input-area">
+                                <div class="chat-input-wrapper">
+                                    <input type="text" id="chat-input" placeholder="Ask about delays, zones, seasons, coaches, or anything railway-related..." autocomplete="off">
+                                    <button id="chat-send" class="btn btn-primary" aria-label="Send">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="22" y1="2" x2="11" y2="13"/>
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="chat-hint">Press Enter to send • Shift+Enter for new line</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PROJECT INFO TAB -->
+                <section class="tab-panel" id="tab-project" role="tabpanel">
+                    <div class="project-layout">
+                        <div class="project-header">
+                            <h1>Indian Railways Train Delay Prediction</h1>
+                            <p class="project-tagline">An AI system predicting train delays (>15 min) using gradient boosting + LLM interpretability</p>
+                        </div>
+
+                        <div class="project-grid">
+                            <!-- Overview -->
+                            <article class="project-card">
+                                <div class="card-icon">📊</div>
+                                <h2>Project Overview</h2>
+                                <p>This dashboard demonstrates a production-ready train delay prediction system for Indian Railways. It combines a high-performance tabular ensemble (XGBoost + LightGBM) with a local LLM (TinyLlama via Ollama) for natural language explanations.</p>
+                                <ul class="feature-list">
+                                    <li><strong>Dataset:</strong> ~1.5M historical journeys, 41 features, 337MB</li>
+                                    <li><strong>Target:</strong> Binary classification (delay > 15 minutes)</li>
+                                    <li><strong>Approach:</strong> Gradient boosting ensemble + LLM reasoning</li>
+                                    <li><strong>Deployment:</strong> Local inference, no external API calls</li>
+                                </ul>
+                            </article>
+
+                            <!-- Dataset -->
+                            <article class="project-card">
+                                <div class="card-icon">🗂️</div>
+                                <h2>Dataset & Features</h2>
+                                <p>The dataset covers Indian Railways operations with rich categorical and numerical features across 7 categories:</p>
+                                <div class="feature-categories" id="feature-categories"></div>
+                            </article>
+
+                            <!-- Models -->
+                            <article class="project-card">
+                                <div class="card-icon">🧠</div>
+                                <h2>Models</h2>
+                                <div class="model-cards">
+                                    <div class="model-card tabular">
+                                        <h3>Tabular Ensemble</h3>
+                                        <div class="model-metrics" id="tabular-metrics"></div>
+                                        <ul>
+                                            <li>XGBoost (AUC: ~0.923)</li>
+                                            <li>LightGBM (AUC: ~0.923)</li>
+                                            <li>Averaged ensemble (AUC: ~0.923)</li>
+                                            <li>41 features, early stopping, class balancing</li>
+                                        </ul>
+                                    </div>
+                                    <div class="model-card llm">
+                                        <h3>TinyLlama 1.1B (Ollama)</h3>
+                                        <div class="model-metrics">
+                                            <span class="metric">637 MB GGUF</span>
+                                            <span class="metric">Served by Ollama</span>
+                                            <span class="metric">Local inference</span>
+                                        </div>
+                                        <ul>
+                                            <li>1.1B parameters, 4-bit quantized</li>
+                                            <li>Railway domain prompts</li>
+                                            <li>Explanations, Q&A, reasoning</li>
+                                            <li>Runs locally, no data leaves machine</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Performance -->
+                            <article class="project-card">
+                                <div class="card-icon">📈</div>
+                                <h2>Performance Metrics</h2>
+                                <div class="metrics-grid" id="metrics-grid"></div>
+                                <div class="metric-note">
+                                    Trained on 1.2M samples, validated on 300K, tested on 375K journeys.
+                                    Stratified 80/20 split with early stopping (50 rounds).
+                                </div>
+                            </article>
+
+                            <!-- Technical Details -->
+                            <article class="project-card">
+                                <div class="card-icon">⚙️</div>
+                                <h2>Technical Architecture</h2>
+                                <div class="tech-stack">
+                                    <div class="tech-item">
+                                        <h4>Backend</h4>
+                                        <ul>
+                                            <li>Flask (Python 3.11+)</li>
+                                            <li>XGBoost 3.4, LightGBM 4.7</li>
+                                            <li>scikit-learn, pandas, numpy</li>
+                                            <li>Ollama (local LLM server)</li>
+                                        </ul>
+                                    </div>
+                                    <div class="tech-item">
+                                        <h4>Frontend</h4>
+                                        <ul>
+                                            <li>Vanilla ES6+ JavaScript</li>
+                                            <li>CSS Custom Properties (dark theme)</li>
+                                            <li>SVG animations, IntersectionObserver</li>
+                                            <li>No framework dependencies</li>
+                                        </ul>
+                                    </div>
+                                    <div class="tech-item">
+                                        <h4>ML Pipeline</h4>
+                                        <ul>
+                                            <li>LabelEncoder for categoricals</li>
+                                            <li>StandardScaler for numericals</li>
+                                            <li>StratifiedKFold CV</li>
+                                            <li>Class-weighted loss</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Usage -->
+                            <article class="project-card">
+                                <div class="card-icon">🚀</div>
+                                <h2>How to Use</h2>
+                                <ol class="usage-steps">
+                                    <li><strong>Predict:</strong> Fill journey details → click Predict → see probability gauge</li>
+                                    <li><strong>Explain:</strong> Click "Explain with AI" for natural language reasoning</li>
+                                    <li><strong>Compare:</strong> Switch to Compare tab → test scenarios → see model agreement</li>
+                                    <li><strong>Chat:</strong> Ask AI anything about railways, delays, operations</li>
+                                    <li><strong>Presets:</strong> Use quick scenario buttons for common test cases</li>
+                                </ol>
+                                <div class="usage-tips">
+                                    <h4>Tips</h4>
+                                    <ul>
+                                        <li>Date/time fields auto-calculate derived features (weekend, night, etc.)</li>
+                                        <li>Zone selection auto-fills zone abbreviation and indices</li>
+                                        <li>Season selection updates severity and weather checkboxes</li>
+                                        <li>AI runs locally through Ollama (start it with <code>ollama serve</code>)</li>
+                                    </ul>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- LIVE TRAINS TAB -->
+                <section class="tab-panel" id="tab-live-trains" role="tabpanel">
+                    <div class="live-trains-layout">
+                        <div class="live-trains-header">
+                            <h1>Live Train Selector</h1>
+                            <p class="live-trains-tagline">Search and select from 6,290+ real Indian Railways trains with historical profiles</p>
+                        </div>
+
+                        <div class="live-trains-search">
+                            <div class="search-box">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                                <input type="text" id="train-search-input" placeholder="Search by train number, name, type, or zone... (e.g., 12536, Rajdhani, Vande Bharat, Northern Railway)" autocomplete="off">
+                                <span class="search-hint">Press Enter to search</span>
+                            </div>
+                            <div class="search-filters">
+                                <select id="filter-type" class="filter-select">
+                                    <option value="">All Types</option>
+                                </select>
+                                <select id="filter-zone" class="filter-select">
+                                    <option value="">All Zones</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="live-trains-stats">
+                            <div class="stat-card">
+                                <span class="stat-number" id="total-trains">6,290</span>
+                                <span class="stat-label">Total Trains</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number" id="filtered-trains">--</span>
+                                <span class="stat-label">Filtered</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number" id="train-types-count">--</span>
+                                <span class="stat-label">Types</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number" id="zones-count">--</span>
+                                <span class="stat-label">Zones</span>
+                            </div>
+                        </div>
+
+                        <div class="train-table-container">
+                            <table class="train-table" id="train-table">
+                                <thead>
+                                    <tr>
+                                        <th>Train No.</th>
+                                        <th>Type</th>
+                                        <th>Zone</th>
+                                        <th>Typical Route</th>
+                                        <th>Distance</th>
+                                        <th>Stops</th>
+                                        <th>Travel Time</th>
+                                        <th>On-Time %</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="train-table-body"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="train-pagination" id="train-pagination"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Train Selector Modal -->
+        <div class="modal-overlay" id="train-modal" role="dialog" aria-modal="true" aria-labelledby="train-modal-title">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h2 id="train-modal-title">Select Train</h2>
+                    <button class="modal-close" id="train-modal-close" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-search">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="modal-train-search" placeholder="Search trains..." autocomplete="off">
+                    </div>
+                    <div class="modal-train-list" id="modal-train-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

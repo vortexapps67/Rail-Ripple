@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large raw training data (321 MB — exceeds GitHub's 100 MB file limit)
+indian-railways-predict-train-delay/ir_train.csv
+
+# Local LLM model files (LLM is served via Ollama)
+dashboard/models/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
