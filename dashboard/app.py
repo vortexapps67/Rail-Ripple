@@ -254,15 +254,17 @@ def preprocess_input(input_dict):
     return df
 
 def predict_tabular(journey_data: dict):
-    """Predict using XGBoost + LightGBM ensemble"""
+    """Predict using XGBoost + LightGBM ensemble (calibrated, weighted blend)"""
     X = preprocess_input(journey_data)
-    
+
     xgb_proba = float(xgb_model.predict_proba(X)[:, 1][0])
     lgb_proba = float(lgb_model.predict(X)[0])
-    
-    ensemble_proba = (xgb_proba + lgb_proba) / 2
-    prediction = "DELAYED" if ensemble_proba > 0.5 else "ON_TIME"
-    
+
+    weights = (metadata or {}).get("ensemble_weights", {"xgb": 0.5, "lgb": 0.5})
+    threshold = (metadata or {}).get("decision_threshold", 0.5)
+    ensemble_proba = weights["xgb"] * xgb_proba + weights["lgb"] * lgb_proba
+    prediction = "DELAYED" if ensemble_proba > threshold else "ON_TIME"
+
     return {
         "prediction": prediction,
         "delay_probability": round(ensemble_proba, 4),
@@ -453,6 +455,10 @@ def api_model_info():
         "xgb_metrics": metadata.get('xgb_metrics', {}),
         "lgb_metrics": metadata.get('lgb_metrics', {}),
         "ensemble_metrics": metadata.get('ensemble_metrics', {}),
+        "high_confidence": metadata.get('high_confidence', {}),
+        "calibrated_accuracy_ceiling": metadata.get('calibrated_accuracy_ceiling', None),
+        "ensemble_weights": metadata.get('ensemble_weights', {}),
+        "decision_threshold": metadata.get('decision_threshold', 0.5),
         "feature_count": len(FEATURE_COLS),
         "categorical_features": CAT_COLS,
         "numerical_features": NUM_COLS,
@@ -477,15 +483,15 @@ def api_project_info():
         "dataset": {
             "name": "Indian Railways Train Delay Dataset",
             "size": "~1.5M journeys, 337MB",
-            "features": 41,
+            "features": len(FEATURE_COLS) if FEATURE_COLS else 0,
             "target": "is_delayed (binary: delay > 15 min)",
             "source": "Kaggle / Indian Railways open data"
         },
         "models": {
             "tabular_ensemble": {
-                "type": "XGBoost + LightGBM (averaged)",
+                "type": "XGBoost + LightGBM (weighted average)",
                 "metrics": metadata.get('ensemble_metrics', {}) if metadata else {},
-                "features": "41 engineered features including train, route, weather, infrastructure, rolling stock, and operational factors"
+                "features": f"{len(FEATURE_COLS) if FEATURE_COLS else 0} engineered features including train, route, weather, infrastructure, rolling stock, and operational factors"
             },
             "llm": {
                 "type": f"{OLLAMA_MODEL} via Ollama (local)",
@@ -498,10 +504,12 @@ def api_project_info():
             "accuracy": round(metadata.get('ensemble_metrics', {}).get('accuracy', 0), 4),
             "precision": round(metadata.get('ensemble_metrics', {}).get('precision', 0), 4),
             "recall": round(metadata.get('ensemble_metrics', {}).get('recall', 0), 4),
-            "f1": round(metadata.get('ensemble_metrics', {}).get('f1', 0), 4)
+            "f1": round(metadata.get('ensemble_metrics', {}).get('f1', 0), 4),
+            "high_confidence_coverage": round(metadata.get('high_confidence', {}).get('coverage', 0), 4),
+            "high_confidence_accuracy": round(metadata.get('high_confidence', {}).get('accuracy', 0), 4)
         },
         "feature_categories": {
-            "train_identity": ["train_number", "train_type", "departure_date", "year", "month", "day_of_week", "departure_hour"],
+            "train_identity": ["train_number", "train_type", "year", "month", "day_of_week", "departure_hour"],
             "schedule": ["is_weekend", "is_night_departure", "is_peak_hour", "is_festival_season", "scheduled_travel_hours", "num_scheduled_stops"],
             "route_infrastructure": ["season", "zone", "zone_abbr", "source_station_category", "destination_station_category", "distance_km", "track_doubled", "is_hdn_route", "psr_count", "is_circular_route"],
             "traction": ["traction_type", "is_electrified"],

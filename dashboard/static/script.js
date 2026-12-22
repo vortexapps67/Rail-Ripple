@@ -1084,6 +1084,7 @@ function renderModelInfo() {
         <span class="metric">F1: ${(m.f1 || 0).toFixed(4)}</span>
         <span class="metric">XGBoost AUC: ${(xgb.auc || 0).toFixed(4)}</span>
         <span class="metric">LightGBM AUC: ${(lgb.auc || 0).toFixed(4)}</span>
+        <span class="metric">High-confidence accuracy: ${((modelInfo.high_confidence?.accuracy || 0)*100).toFixed(1)}% on ${((modelInfo.high_confidence?.coverage || 0)*100).toFixed(1)}% of journeys</span>
     `;
 }
 

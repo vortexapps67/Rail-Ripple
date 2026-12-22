@@ -597,7 +597,7 @@
                                         <div class="model-icon">🌲</div>
                                         <div>
                                             <h3>XGBoost + LightGBM Ensemble</h3>
-                                            <p class="model-desc">Gradient boosting on 41 engineered features</p>
+                                            <p class="model-desc">Gradient boosting on 40 engineered features</p>
                                         </div>
                                     </div>
                                     <div class="compare-prediction" id="tabular-prediction">
@@ -734,7 +734,7 @@
                                 <h2>Project Overview</h2>
                                 <p>This dashboard demonstrates a production-ready train delay prediction system for Indian Railways. It combines a high-performance tabular ensemble (XGBoost + LightGBM) with a local LLM (TinyLlama via Ollama) for natural language explanations.</p>
                                 <ul class="feature-list">
-                                    <li><strong>Dataset:</strong> ~1.5M historical journeys, 41 features, 337MB</li>
+                                    <li><strong>Dataset:</strong> ~1.5M historical journeys, 40 features, 337MB</li>
                                     <li><strong>Target:</strong> Binary classification (delay > 15 minutes)</li>
                                     <li><strong>Approach:</strong> Gradient boosting ensemble + LLM reasoning</li>
                                     <li><strong>Deployment:</strong> Local inference, no external API calls</li>
@@ -760,8 +760,8 @@
                                         <ul>
                                             <li>XGBoost (AUC: ~0.923)</li>
                                             <li>LightGBM (AUC: ~0.923)</li>
-                                            <li>Averaged ensemble (AUC: ~0.923)</li>
-                                            <li>41 features, early stopping, class balancing</li>
+                                            <li>Weighted ensemble (AUC: ~0.923, accuracy ~86.3%)</li>
+                                            <li>40 features, early stopping, calibrated probabilities</li>
                                         </ul>
                                     </div>
                                     <div class="model-card llm">
@@ -787,8 +787,10 @@
                                 <h2>Performance Metrics</h2>
                                 <div class="metrics-grid" id="metrics-grid"></div>
                                 <div class="metric-note">
-                                    Trained on 1.2M samples, validated on 300K, tested on 375K journeys.
-                                    Stratified 80/20 split with early stopping (50 rounds).
+                                    Trained on 1.2M samples, validated on 300K journeys (stratified 80/20 split, early stopping).
+                                    Probabilities are calibrated: on the 71% of validation journeys where the model is confident
+                                    (probability &lt; 0.2 or &gt; 0.8), accuracy is 94.6%. On the full validation set, accuracy is 86.3%
+                                    (AUC 0.923) — the remaining ~14% of journeys are intrinsically ambiguous given the available features.
                                 </div>
                             </article>
 

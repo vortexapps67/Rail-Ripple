@@ -1,29 +1,49 @@
 {
   "xgb_metrics": {
-    "auc": 0.9229155555695417,
-    "accuracy": 0.8363733333333333,
-    "precision": 0.9359676304934988,
-    "recall": 0.8291107545927499,
-    "f1": 0.8793046642570873
+    "auc": 0.9228884000747279,
+    "accuracy": 0.86202,
+    "precision": 0.8904782390478239,
+    "recall": 0.9213877013530181,
+    "f1": 0.9056693207662402,
+    "log_loss": 0.31089186668395996
   },
   "lgb_metrics": {
-    "auc": 0.9230871049175196,
-    "accuracy": 0.8364833333333334,
-    "precision": 0.935996943512553,
-    "recall": 0.8292452217781199,
-    "f1": 0.8793932167135851
+    "auc": 0.9230583140291205,
+    "accuracy": 0.8622833333333333,
+    "precision": 0.890366608901248,
+    "recall": 0.9219533908914711,
+    "f1": 0.9058847381333673,
+    "log_loss": 0.31060955527959666
   },
   "ensemble_metrics": {
-    "auc": 0.9231875235652796,
-    "accuracy": 0.83659,
-    "precision": 0.9360122240304763,
-    "recall": 0.8293889625624808,
-    "f1": 0.8794807812864922
+    "auc": 0.9231764578482868,
+    "accuracy": 0.8624533333333333,
+    "precision": 0.890503528821696,
+    "recall": 0.9220414900818859,
+    "f1": 0.9059981319907966,
+    "log_loss": 0.31036462194452696
+  },
+  "threshold_metrics": {
+    "auc": 0.9231764578482868,
+    "accuracy": 0.8624533333333333,
+    "precision": 0.890503528821696,
+    "recall": 0.9220414900818859,
+    "f1": 0.9059981319907966,
+    "log_loss": 0.31036462194452696
+  },
+  "ensemble_weights": {
+    "xgb": 0.44,
+    "lgb": 0.56
+  },
+  "decision_threshold": 0.5,
+  "calibrated_accuracy_ceiling": 0.8611077634876103,
+  "high_confidence": {
+    "coverage": 0.7074866666666667,
+    "accuracy": 0.9455019175861972
   },
   "feature_columns": [
     "train_number",
     "train_type",
-    "departure_date",
     "year",
     "month",
     "day_of_week",
@@ -65,7 +85,6 @@
   ],
   "categorical_columns": [
     "train_type",
-    "departure_date",
     "season",
     "zone",
     "zone_abbr",
@@ -108,8 +127,9 @@
     "is_special_train",
     "route_historical_ontime_pct"
   ],
-  "training_time_seconds": 880.0358476638794,
+  "training_time_seconds": 242.60079312324524,
   "train_samples": 1200000,
   "val_samples": 300000,
-  "test_samples": 375000
+  "test_samples": 375000,
+  "positive_rate": 0.718886
 }

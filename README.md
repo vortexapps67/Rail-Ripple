@@ -17,7 +17,7 @@ Browser (HTML/CSS/JS)
         │  REST (JSON)
         ▼
 Flask backend (dashboard/app.py, port 5000)
-        ├── /api/predict        → XGBoost + LightGBM ensemble (41 features)
+        ├── /api/predict        → XGBoost + LightGBM ensemble (40 features)
         ├── /api/qwen/explain   → Ollama /api/chat (explains the prediction)
         ├── /api/qwen/chat      → Ollama /api/chat (general Q&A)
         ├── /api/train/<number> → train profile lookup (train_database.json)
@@ -29,10 +29,32 @@ Ollama server (localhost:11434) → local LLM (default: tinyllama:latest)
 
 ### Tabular ensemble
 
-- **XGBoost** + **LightGBM**, probabilities averaged.
-- 41 engineered features covering train type, zone, season/weather, route, infrastructure, rolling-stock age, maintenance and operational factors.
-- Reported ensemble ROC-AUC: **0.923**.
-- Preprocessing: `LabelEncoder` per categorical feature + `StandardScaler` for numeric features, fitted on a sample of the training data and cached in `dashboard/preprocessors.pkl`.
+- **XGBoost** + **LightGBM**, blended with validation-tuned weights (XGBoost 0.44 / LightGBM 0.56).
+- 40 engineered features covering train type, zone, season/weather, route, infrastructure, rolling-stock age, maintenance and operational factors.
+- **No class weighting**: unweighted log-loss training keeps probabilities calibrated, so a 0.5 threshold is optimal for accuracy.
+- Preprocessing: `LabelEncoder` per categorical feature + `StandardScaler` for numeric features, fitted on the full training set by `train_railway_delay.py` and exported to `dashboard/preprocessors.pkl`.
+
+### Model performance & limits
+
+Evaluated on a held-out, stratified 300,000-journey validation split:
+
+| Metric | Value |
+|--------|-------|
+| ROC-AUC | **0.9232** |
+| Accuracy | **86.25%** |
+| Precision | 89.05% |
+| Recall | 92.20% |
+| F1 | 0.9060 |
+| Log loss | 0.3104 |
+| High-confidence accuracy (p < 0.2 or p > 0.8) | **94.55%** on 70.7% of journeys |
+
+**Why accuracy caps around 86%:** the model is well calibrated — the expected accuracy of a perfect Bayes classifier on these probabilities (`E[max(p, 1−p)]`) is ~86.1%. The remaining ~14% of journeys are intrinsically ambiguous given the available features. Experiments with a higher-capacity LightGBM (255 leaves), target encoding of train/date, and derived interaction features produced no improvement (AUC stayed ~0.922). Predicting `delay_minutes` explains only ~50% of its variance (RMSE ~47 min), confirming substantial irreducible noise. The train-only columns `delay_minutes` and `primary_delay_cause` would leak the target and are not available at prediction time, so they are never used.
+
+Retrain everything (models, metadata, preprocessors, test submission) with:
+
+```bash
+python train_railway_delay.py
+```
 
 ### Local LLM (Ollama)
 
@@ -117,7 +139,7 @@ Edit the constants at the top of `dashboard/app.py`:
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/predict` | Run ensemble prediction on 41 journey features |
+| POST | `/api/predict` | Run ensemble prediction on 40 journey features |
 | POST | `/api/qwen/explain` | Explain a prediction with the local LLM |
 | POST | `/api/qwen/chat` | Chat with the local LLM (optional journey context) |
 | GET | `/api/qwen/status` | Ollama connectivity + model status |
