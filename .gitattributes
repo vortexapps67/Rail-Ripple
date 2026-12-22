@@ -1,0 +1,7 @@
+# Normalise text files, but keep model artifacts and data byte-exact.
+# LightGBM's text model format is EOL-sensitive: CRLF conversion breaks loading.
+* text=auto
+*.txt -text
+*.json -text
+*.csv -text
+*.pkl binary
